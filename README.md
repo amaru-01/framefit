@@ -26,3 +26,14 @@ Built from the maker's own difficulty choosing frames that suit his face.
 ## License
 
 [MIT](LICENSE)
+
+## Deploying (Cloudflare Workers, free workers.dev address)
+
+The app is static files served by a Cloudflare Worker with static assets (`wrangler.jsonc`).
+
+1. One time: `npx wrangler login` (opens a browser; sign in to Cloudflare).
+2. `npm run deploy` builds and uploads. The address is printed, like `https://framefit.<your-subdomain>.workers.dev`.
+3. `npm run check:deploy -- https://framefit.<your-subdomain>.workers.dev` checks HTTPS, the camera header, caching and that the models are served.
+4. On the tablet, open the address, wait for it to load, then use Add to Home Screen. Add `?debug` to see fps.
+
+Build output never includes `public/dev` (a test face photo). A custom domain can be added later in the Cloudflare dashboard.

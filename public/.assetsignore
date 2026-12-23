@@ -1,0 +1,4 @@
+# Files in dist that must NOT be uploaded to Cloudflare.
+dev
+mask_tracker*
+*.blend1

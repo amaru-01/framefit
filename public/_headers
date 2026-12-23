@@ -1,0 +1,26 @@
+# Cloudflare static assets headers. Hashed build files never change, so they cache for a year.
+/*
+  Permissions-Policy: camera=(self)
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: same-origin
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Not hashed: must be re-checked often so catalog, branding and app updates reach the shop quickly.
+/catalog.json
+  Cache-Control: public, max-age=60, must-revalidate
+/brand.json
+  Cache-Control: public, max-age=60, must-revalidate
+/index.html
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+
+# Models and the tracking engine keep their names between builds; the service worker holds the offline copy.
+/frames/*
+  Cache-Control: public, max-age=86400
+/mediapipe/*
+  Cache-Control: public, max-age=86400

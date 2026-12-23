@@ -16,3 +16,7 @@ playwright-report/
 public/mediapipe/
 *.tsbuildinfo
 .env.local
+
+# Private / local-only files
+public/dev/portrait.jpg
+*.blend1
