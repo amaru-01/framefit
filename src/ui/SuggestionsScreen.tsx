@@ -13,14 +13,13 @@ type Props = {
   items: Ranked[]
   noMatch: boolean
   selectedId: string | null
-  scanIsPlaceholder: boolean
   onOverride(s: FaceShape | null): void
   onPick(f: Frame): void
   onTry(): void
   onRescan(): void
 }
 
-export function SuggestionsScreen({ brand, scan, shape, overridden, items, noMatch, selectedId, scanIsPlaceholder, onOverride, onPick, onTry, onRescan }: Props) {
+export function SuggestionsScreen({ brand, scan, shape, overridden, items, noMatch, selectedId, onOverride, onPick, onTry, onRescan }: Props) {
   const sorted = scan ? [...FACE_SHAPES].sort((a, b) => scan.scores[b] - scan.scores[a]) : []
   return (
     <section className="screen" aria-label="Suggested frames">
@@ -52,7 +51,6 @@ export function SuggestionsScreen({ brand, scan, shape, overridden, items, noMat
               <button key={s} className="shape" aria-pressed={overridden && shape === s} onClick={() => onOverride(overridden && shape === s ? null : s)}>{s}</button>
             ))}
           </div>
-          {scanIsPlaceholder && scan && <p className="note" style={{ marginTop: 8 }}>The scan result is a placeholder until the face-shape plan (Plan 3) is built.</p>}
         </div>
         <div className="field">
           <div className="lab">{noMatch ? 'All frames' : 'Suggested for you'}</div>

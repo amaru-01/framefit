@@ -19,7 +19,7 @@ const source = (frames: Frame[], warnings: string[] = []): CatalogSource => ({ l
 const gate = { scanning: true }
 const props = (over: Partial<AppProps> = {}, status: TrackingStatus = 'ready'): AppProps => ({
   catalog: source(seed.frames),
-  useScan: (_f, active) => ({ progress: active && gate.scanning ? 1 : 0, result: active && gate.scanning ? SCAN : null }),
+  useScan: (_f, active) => ({ hint: 'ok' as const, progress: active && gate.scanning ? 1 : 0, result: active && gate.scanning ? SCAN : null }),
   useTracking: () => ({ frame: status === 'ready' ? FACE : null, status, flip: () => {}, retry: () => {}, facing: 'user' as const }),
   capture: () => 'data:image/jpeg;base64,AAAA',
   ...over,
@@ -122,9 +122,11 @@ describe('failure handling', () => {
   })
 
   it('no frame suits the shape: all frames shown with a note', async () => {
-    const heartOnly: Frame = { ...seed.frames[0], suitedFaceShapes: ['heart'] }
+    // Plan 3: an oval face suits every frame, so use a round face (staff override) and an aviator-only frame.
+    const heartOnly: Frame = { ...seed.frames[0], shapeTags: ['aviator'], suitedFaceShapes: ['heart'] }
     render(<App {...props({ catalog: source([heartOnly]) })} />)
     await heading()
+    fireEvent.click(screen.getByRole('button', { name: 'round' }))
     expect(screen.getByText(/so every frame is shown/)).toBeTruthy()
     expect(screen.getByRole('button', { name: /Marlow/ })).toBeTruthy()
     expect(screen.queryByText('Great fit')).toBeNull()

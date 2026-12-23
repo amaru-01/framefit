@@ -4,7 +4,7 @@ import type { Frame } from './catalog/schema'
 import { JsonCatalogSource, type CatalogSource } from './catalog/source'
 import type { CanvasHandle } from './render/FrameCanvas'
 import { PRESETS } from './render/materials'
-import { rankFrames, shapesToMatch } from './suggest/rank'
+import { rankFrames } from './suggest/rank'
 import { effectiveFaceShape, useSession, type Snapshot } from './state/session'
 import { useFaceTracking } from './tracking/useFaceTracking'
 import { CameraStage, type StageHandle } from './ui/CameraStage'
@@ -14,7 +14,7 @@ import { ReservePanel } from './ui/ReservePanel'
 import { ScanScreen } from './ui/ScanScreen'
 import { SuggestionsScreen } from './ui/SuggestionsScreen'
 import { TryOnScreen } from './ui/TryOnScreen'
-import { SCAN_IS_PLACEHOLDER, usePlaceholderScan, type UseScan } from './ui/useScan'
+import { useFaceScan, type UseScan } from './ui/useScan'
 import './ui/styles.css'
 
 type Screen = 'scan' | 'suggestions' | 'tryon' | 'compare'
@@ -31,7 +31,7 @@ export type AppProps = {
 
 const defaultCatalog = new JsonCatalogSource('/catalog.json')
 
-export function App({ catalog = defaultCatalog, brandUrl = '/brand.json', useScan = usePlaceholderScan, useTracking = useFaceTracking, capture }: AppProps) {
+export function App({ catalog = defaultCatalog, brandUrl = '/brand.json', useScan = useFaceScan, useTracking = useFaceTracking, capture }: AppProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const glRef = useRef<CanvasHandle>(null)
   const stageRef = useRef<StageHandle>(null)
@@ -75,7 +75,7 @@ export function App({ catalog = defaultCatalog, brandUrl = '/brand.json', useSca
   }, [scanning, scan.result, setScan])
 
   const shape = effectiveFaceShape(session)
-  const { items, noMatch } = useMemo(() => rankFrames(frames, shapesToMatch(session.faceShape, session.override)), [frames, session.faceShape, session.override])
+  const { items, noMatch } = useMemo(() => rankFrames(frames, session.faceShape, session.override), [frames, session.faceShape, session.override])
   const selected = frames.find((f) => f.id === session.selectedFrameId) ?? null
   const choice = selected ? coerceChoice(selected, session.materialChoice) : session.materialChoice
   const preset = useMemo(() => (selected ? resolvePreset(choice.preset, selected) : PRESETS[0]), [selected, choice.preset])
@@ -128,12 +128,12 @@ export function App({ catalog = defaultCatalog, brandUrl = '/brand.json', useSca
         preset={preset} colour={choice.colour} onFrameError={onFrameError}
       />
 
-      {screen === 'scan' && <ScanScreen brand={brand} progress={scan.progress} faceVisible={faceVisible} cameraReady={cameraReady} onSkip={() => setScreen('suggestions')} />}
+      {screen === 'scan' && <ScanScreen brand={brand} progress={scan.progress} hint={scan.hint} faceVisible={faceVisible} cameraReady={cameraReady} onSkip={() => setScreen('suggestions')} />}
 
       {screen === 'suggestions' && (
         <SuggestionsScreen
           brand={brand} scan={session.faceShape} shape={shape} overridden={session.override !== null} items={items} noMatch={noMatch}
-          selectedId={selected?.id ?? null} scanIsPlaceholder={SCAN_IS_PLACEHOLDER}
+          selectedId={selected?.id ?? null}
           onOverride={session.setOverride} onPick={pick} onTry={tryOn}
           onRescan={() => { session.setScan(null); setScreen('scan') }}
         />

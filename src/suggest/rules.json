@@ -1,0 +1,9 @@
+{
+  "_note": "Per face shape: frame shapeTag -> weight (0..1). '*' matches every frame. Unknown tags are ignored. Starting points from common optician guidance, to be tuned with the shop.",
+  "round": { "angular": 1, "rectangular": 1 },
+  "square": { "round": 1, "oval": 1 },
+  "oval": { "*": 0.5 },
+  "heart": { "aviator": 1, "bottom-light": 1 },
+  "oblong": { "tall": 1, "oversized": 1 },
+  "diamond": { "cat-eye": 1, "oval": 1 }
+}
