@@ -1,0 +1,69 @@
+{
+  "frames": [
+    {
+      "id": "round-01",
+      "name": "Marlow",
+      "source": "stock",
+      "shapeTags": ["round", "oval"],
+      "suitedFaceShapes": ["oval", "square", "diamond"],
+      "glb": "/frames/round-01.glb",
+      "widthMm": 130,
+      "materials": ["acetate", "matte", "metal"],
+      "colours": ["#1a0f0a", "#000000", "#7b4a2d", "#c9a227", "#c0c0c8", "#1f3a5f", "#8b1e2d", "#2e6b4f"],
+      "textures": [],
+      "stock": "in_stock"
+    },
+    {
+      "id": "rect-01",
+      "name": "Kestrel",
+      "source": "stock",
+      "shapeTags": ["rectangular", "angular"],
+      "suitedFaceShapes": ["oval", "round", "oblong"],
+      "glb": "/frames/rect-01.glb",
+      "widthMm": 142,
+      "materials": ["acetate", "matte", "metal"],
+      "colours": ["#1a0f0a", "#000000", "#7b4a2d", "#c9a227", "#c0c0c8", "#1f3a5f", "#8b1e2d", "#2e6b4f"],
+      "textures": [],
+      "stock": "in_stock"
+    },
+    {
+      "id": "aviator-01",
+      "name": "Skyline",
+      "source": "stock",
+      "shapeTags": ["aviator"],
+      "suitedFaceShapes": ["oval", "heart"],
+      "glb": "/frames/aviator-01.glb",
+      "widthMm": 154,
+      "materials": ["acetate", "matte", "metal"],
+      "colours": ["#1a0f0a", "#000000", "#7b4a2d", "#c9a227", "#c0c0c8", "#1f3a5f", "#8b1e2d", "#2e6b4f"],
+      "textures": [],
+      "stock": "on_demand"
+    },
+    {
+      "id": "cateye-01",
+      "name": "Dahlia",
+      "source": "stock",
+      "shapeTags": ["cat-eye"],
+      "suitedFaceShapes": ["oval", "diamond", "heart"],
+      "glb": "/frames/cateye-01.glb",
+      "widthMm": 142,
+      "materials": ["acetate", "matte", "metal"],
+      "colours": ["#1a0f0a", "#000000", "#7b4a2d", "#c9a227", "#c0c0c8", "#1f3a5f", "#8b1e2d", "#2e6b4f"],
+      "textures": [],
+      "stock": "in_stock"
+    },
+    {
+      "id": "square-01",
+      "name": "Atlas",
+      "source": "stock",
+      "shapeTags": ["square", "oversized", "angular"],
+      "suitedFaceShapes": ["oval", "round", "oblong"],
+      "glb": "/frames/square-01.glb",
+      "widthMm": 134,
+      "materials": ["acetate", "matte", "metal"],
+      "colours": ["#1a0f0a", "#000000", "#7b4a2d", "#c9a227", "#c0c0c8", "#1f3a5f", "#8b1e2d", "#2e6b4f"],
+      "textures": [],
+      "stock": "in_stock"
+    }
+  ]
+}
