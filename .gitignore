@@ -1,0 +1,18 @@
+# AI skill output and tooling (keep out of the public repo)
+docs/superpowers/
+.claude/
+CLAUDE.md
+graphify-out/
+
+# Node / build
+node_modules/
+dist/
+*.local
+.vite/
+test-results/
+playwright-report/
+
+# Downloaded by scripts/setup-mediapipe.mjs
+public/mediapipe/
+*.tsbuildinfo
+.env.local
