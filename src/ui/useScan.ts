@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FaceFrame } from '../tracking/types'
 import type { ScanResult } from '../faceShape/types'
+import { ShapeAccumulator } from '../faceShape/classify'
+import { isStraight, measureFace } from '../faceShape/measure'
 
 export const SCAN_MS = 2000
+/** Fewest straight-on frames before a verdict is trusted. */
+export const MIN_SAMPLES = 8
 
 /** Progress of the "hold still" scan: fills while a face is present, restarts when it is lost. */
 export class ScanTimer {
@@ -13,34 +17,49 @@ export class ScanTimer {
   }
 }
 
+export type ScanHint = 'no-face' | 'look-straight' | 'ok'
+export type ScanState = { progress: number; hint: ScanHint; result: ScanResult | null }
+export type UseScan = (face: FaceFrame | null, active: boolean) => ScanState
+
 /**
- * PLACEHOLDER until Plan 3 (face-shape classifier) is built: returns a fixed, clearly-marked result
- * after the hold-still time. Replace `usePlaceholderScan` with a hook that feeds landmarks to
- * Plan 3's `ShapeAccumulator`; the screens only depend on the `UseScan` shape below.
+ * Measures only while the head is straight (a turned head distorts the ratios) and the face is
+ * present, averaging over the hold-still time. Looking away or losing the face restarts the scan.
  */
-export const SCAN_IS_PLACEHOLDER = true
-export const PLACEHOLDER_SCAN: ScanResult = {
-  scores: { oval: 0.72, round: 0.51, heart: 0.34, square: 0.22, oblong: 0.18, diamond: 0.09 },
-  top: 'oval',
-  ambiguous: false,
+export class ScanSession {
+  private timer = new ScanTimer()
+  private acc = new ShapeAccumulator()
+
+  tick(face: FaceFrame | null, dtMs: number): ScanState {
+    if (!face || face.landmarks.length < 468) return this.restart('no-face')
+    if (!isStraight(face)) return this.restart('look-straight')
+    this.acc.add(measureFace(face.landmarks, face.videoSize))
+    const progress = this.timer.tick(dtMs, true)
+    const r = this.acc.result()
+    const done = progress >= 1 && r.samples >= MIN_SAMPLES
+    return { progress, hint: 'ok', result: done ? { scores: r.scores, top: r.top, ambiguous: r.ambiguous } : null }
+  }
+
+  private restart(hint: ScanHint): ScanState {
+    this.timer.tick(0, false)
+    this.acc.reset()
+    return { progress: 0, hint, result: null }
+  }
 }
 
-export type UseScan = (face: FaceFrame | null, active: boolean) => { progress: number; result: ScanResult | null }
-
-export const usePlaceholderScan: UseScan = (face, active) => {
-  const [progress, setProgress] = useState(0)
-  const present = useRef(false)
-  present.current = face !== null
+export const useFaceScan: UseScan = (face, active) => {
+  const [state, setState] = useState<ScanState>({ progress: 0, hint: 'no-face', result: null })
+  const latest = useRef(face)
+  latest.current = face
   useEffect(() => {
-    if (!active) { setProgress(0); return }
-    const timer = new ScanTimer()
+    if (!active) { setState({ progress: 0, hint: 'no-face', result: null }); return }
+    const session = new ScanSession()
     let last = performance.now()
     const id = window.setInterval(() => {
       const now = performance.now()
-      setProgress(timer.tick(now - last, present.current))
+      setState(session.tick(latest.current, now - last))
       last = now
-    }, 100)
+    }, 66)
     return () => window.clearInterval(id)
   }, [active])
-  return { progress, result: progress >= 1 ? PLACEHOLDER_SCAN : null }
+  return state
 }
