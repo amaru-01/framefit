@@ -14,6 +14,8 @@ import { ReservePanel } from './ui/ReservePanel'
 import { ScanScreen } from './ui/ScanScreen'
 import { SuggestionsScreen } from './ui/SuggestionsScreen'
 import { TryOnScreen } from './ui/TryOnScreen'
+import { DebugOverlay, debugRequested } from './perf/DebugOverlay'
+import { useWakeLock } from './perf/wakeLock'
 import { useFaceScan, type UseScan } from './ui/useScan'
 import './ui/styles.css'
 
@@ -47,6 +49,8 @@ export function App({ catalog = defaultCatalog, brandUrl = '/brand.json', useSca
   const [customerView, setCustomerView] = useState(false)
   const [frameError, setFrameError] = useState<string | null>(null)
   const [toast, setToast] = useState<string | null>(null)
+  const showDebug = useMemo(debugRequested, [])
+  useWakeLock(loaded) // the tablet must not sleep mid-session
 
   useEffect(() => {
     let live = true
@@ -121,6 +125,7 @@ export function App({ catalog = defaultCatalog, brandUrl = '/brand.json', useSca
 
   return (
     <div className="app" style={brandStyle(brand) as React.CSSProperties} data-customer={customerView}>
+      {showDebug && <DebugOverlay />}
       <CameraStage
         videoRef={videoRef} glRef={glRef} handleRef={stageRef}
         face={tracking.frame} status={tracking.status} facing={tracking.facing} retry={tracking.retry}

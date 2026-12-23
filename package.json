@@ -12,7 +12,9 @@
     "validate:frames": "tsx tools/validate-frame.ts",
     "setup:mediapipe": "node scripts/setup-mediapipe.mjs",
     "postinstall": "node scripts/setup-mediapipe.mjs",
-    "dev:tunnel": "vite --mode tunnel"
+    "dev:tunnel": "vite --mode tunnel",
+    "check:deploy": "tsx tools/check-deploy.ts",
+    "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.5.0",
@@ -36,6 +38,10 @@
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
     "vite": "^8.4.5",
-    "vitest": "^5.1.2"
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "workbox-build": "^7.4.1",
+    "workbox-window": "^7.4.1",
+    "wrangler": "^4.172.1"
   }
 }
